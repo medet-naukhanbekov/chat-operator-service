@@ -1,8 +1,9 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"net/http"
+	"time"
 
 	httpDelivery "chat_operator_service/internal/delivery/http"
 	storeRepo "chat_operator_service/internal/repository/store"
@@ -10,12 +11,38 @@ import (
 )
 
 func main() {
-	repository := storeRepo.NewMemoryRepository()
-	usecase := chat.NewUseCase(repository)
+	repo := storeRepo.NewMemoryRepository()
+
+	usecase := chat.NewUseCase(repo)
+
 	handler := httpDelivery.NewHandler(usecase)
 
-	http.HandleFunc("/api/chat/message", handler.HandleMessage)
+	mux := http.NewServeMux()
 
-	fmt.Println("HTTP server started on:8080")
-	http.ListenAndServe(":8080", nil)
+	mux.HandleFunc("/api/chat/message", methodPOST(handler.HandleMessage))
+
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: mux,
+
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 5 * time.Second,
+	}
+
+	log.Println("HTTP server started on :8080")
+
+	if err := server.ListenAndServe(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func methodPOST(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		next(w, r)
+	}
 }

@@ -1,10 +1,11 @@
 package commands
 
 import (
-	"chat_operator_service/internal/domain/user"
-	storeRepo "chat_operator_service/internal/repository/store"
 	"fmt"
 	"strings"
+
+	"chat_operator_service/internal/domain/user"
+	storeRepo "chat_operator_service/internal/repository/store"
 )
 
 type StoreHoursCommand struct {

@@ -1,10 +1,11 @@
 package chat
 
 import (
+	"strings"
+
 	"chat_operator_service/internal/domain/user"
 	storeRepo "chat_operator_service/internal/repository/store"
 	"chat_operator_service/internal/usecase/chat/commands"
-	"strings"
 )
 
 type UseCase struct {

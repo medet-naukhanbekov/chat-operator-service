@@ -1,10 +1,11 @@
 package commands
 
 import (
+	"strings"
+
 	"chat_operator_service/internal/domain/store"
 	"chat_operator_service/internal/domain/user"
 	storeRepo "chat_operator_service/internal/repository/store"
-	"strings"
 )
 
 type AddStoreCommand struct {
