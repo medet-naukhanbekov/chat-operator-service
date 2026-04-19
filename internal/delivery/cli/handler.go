@@ -2,12 +2,12 @@ package cli
 
 import (
 	"bufio"
-	"chat_operator_service/internal/domain/user"
-	storeRepo "chat_operator_service/internal/repository/store"
-	"chat_operator_service/internal/usecase/chat"
 	"fmt"
 	"os"
 	"strings"
+
+	"chat_operator_service/internal/domain/user"
+	"chat_operator_service/internal/usecase/chat"
 )
 
 type Handler struct {
@@ -15,25 +15,21 @@ type Handler struct {
 	usecase     *chat.UseCase
 }
 
-func NewHandler() *Handler {
-	repository := storeRepo.NewMemoryRepository()
-
+func NewHandler(usecase *chat.UseCase) *Handler {
 	return &Handler{
 		currentUser: user.User{
 			ID:   "1",
-			Role: user.RoleOperation, //user.RoleSenior
+			Role: user.RoleOperation, // user.RoleSenior
 		},
-		usecase: chat.NewUseCase(repository),
+		usecase: usecase,
 	}
 }
 
 func (h *Handler) Run() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	fmt.Printf(
-		"Chat started. User role: %s\n",
-		h.currentUser.Role,
-	)
+	fmt.Printf("Chat started. User role: %s\n", h.currentUser.Role)
+
 	fmt.Println("Type a command (type 'exit' to quit):")
 
 	for {
